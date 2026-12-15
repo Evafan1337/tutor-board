@@ -8,6 +8,11 @@ session_start();
 require 'connect.php';
 
 $url = $_SERVER['REQUEST_URI'];
+$file_path = __DIR__ . $url;
+
+if (is_file($file_path)) {
+    return false;
+}
 
 if (preg_match('#^/$#', $url, $params)) {
     $page = include 'view/home.php';
@@ -23,7 +28,9 @@ if (preg_match('#^/$#', $url, $params)) {
     $page = include 'view/logout.php';
 } elseif (preg_match('#^/home$#', $url, $params)) {
     $page = include 'view/home.php';
-}
+} else {http_response_code(404);
+$page = include 'view/page_404.php';
+} 
 
 $layout = file_get_contents('layout.php');
 $layout = str_replace('{{ title }}', $page['title'], $layout);

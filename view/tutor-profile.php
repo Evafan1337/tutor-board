@@ -230,14 +230,14 @@ if (!$success && !(empty($_SESSION['auth']) || $_SESSION['role'] !== 'Репет
 
 
 
-    $content .= '<input name="subject" placeholder="Предмет" value="' . $subject_value . '"><br>';
-    $content .= '<input name="experience" placeholder="Опыт работы (год)" value="' . $experience_value . '"><br>';
-    $content .= '<input name="price" placeholder="Стоимость" value="' . $price_value . '"><br>';
-    $content .= '<input name="duration" placeholder="Длительность занятия (мин)" value="' . $duration_value . '"><br>';
-    $content .= '<input name="education" placeholder="Образование" value="' . $education_value . '"><br>';
-    $content .= '<textarea name="about" placeholder="О себе">' . $about_value . '</textarea><br>';
-    $content .= '<input name="phone" placeholder="Номер телефона" value="' . $phone_value . '"><br>';
-    $content .= '<input name="location" placeholder="Город" value="' . $location_value . '"><br>';
+    $content .= '<input name="subject" placeholder="Предмет" value="' . $subject_value . '">';
+    $content .= '<input name="experience" placeholder="Опыт работы (год)" value="' . $experience_value . '">';
+    $content .= '<input name="price" placeholder="Стоимость" value="' . $price_value . '">';
+    $content .= '<input name="duration" placeholder="Длительность занятия (мин)" value="' . $duration_value . '">';
+    $content .= '<input name="education" placeholder="Образование" value="' . $education_value . '">';
+    $content .= '<textarea name="about" placeholder="О себе">' . $about_value . '</textarea>';
+    $content .= '<input name="phone" placeholder="Номер телефона" value="' . $phone_value . '">';
+    $content .= '<input name="location" placeholder="Город" value="' . $location_value . '">';
 
     $content .= '<input type="submit">';
     $content .= '</form>';

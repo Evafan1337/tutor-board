@@ -189,36 +189,36 @@ if (!$success) {
     if ($error_login) {
         $content .= '<p>' . $error_login . '</p>';
     }
-    $content .= '<input name="login" placeholder="Введите ваш логин"><br>';
+    $content .= '<input name="login" placeholder="Введите ваш логин">';
     if ($error_password) {
         $content .= '<p>' . $error_password . '</p>';
     }
-    $content .= '<input type="password" name="password" placeholder="Введтие ваш пароль"><br>';
-    $content .= '<input type="password" name="confirm" placeholder="Подтвердите ваш пароль"><br>';
+    $content .= '<input type="password" name="password" placeholder="Введтие ваш пароль">';
+    $content .= '<input type="password" name="confirm" placeholder="Подтвердите ваш пароль">';
     if ($error_birthday) {
         $content .= '<p>' . $error_birthday . '</p>';
     }
-    $content .= '<input name="birthday" type="date" placeholder="Введите дату рождения"><br>';
+    $content .= '<input name="birthday" type="date" placeholder="Введите дату рождения">';
     if ($error_email) {
         $content .= '<p>' . $error_email . '</p>';
     }
-    $content .= '<input name="email" placeholder="Введите ваш электронный адрес"><br>';
+    $content .= '<input name="email" placeholder="Введите ваш электронный адрес">';
     if ($error_name) {
         $content .= '<p>' . $error_name . '</p>';
     }
-    $content .= '<input name="name" placeholder="Введите ваше имя"><br>';
+    $content .= '<input name="name" placeholder="Введите ваше имя">';
     if ($error_surname) {
         $content .= '<p>' . $error_surname . '</p>';
     }
-    $content .= ' <input name="surname" placeholder="Введите вашу фамилию"><br>';
+    $content .= ' <input name="surname" placeholder="Введите вашу фамилию">';
     if ($error_patronymic) {
         $content .= '<p>' . $error_patronymic . '</p>';
     }
-    $content .= '<input name="patronymic" placeholder="Введите ваше отчество"><br>';
+    $content .= '<input name="patronymic" placeholder="Введите ваше отчество">';
     if ($error_city) {
         $content .= '<p>' . $error_city . '</p>';
     }
-    $content .= '<input name="city" placeholder="Введите город вашего проживания"><br>';
+    $content .= '<input name="city" placeholder="Введите город вашего проживания">';
 }
 
 if ($error_role) {

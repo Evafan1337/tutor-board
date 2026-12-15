@@ -39,11 +39,11 @@ $content .= '<form action="" method="POST">';
 if ($error) {
     $content .= '<p>' . $error . '</p>';
 }
-$content .= '<input name="login" placeholder="Введите ваш логин"><br>';
+$content .= '<input name="login" placeholder="Введите ваш логин">';
 
-$content .= '<input type="password" name="password" placeholder="Введите ваш пароль"><br>';
+$content .= '<input type="password" name="password" placeholder="Введите ваш пароль">';
 
-$content .= '<input type="submit"><br>';
+$content .= '<input type="submit">';
 $content .= '</form> ';
 
 return ['title' => 'Вход', 'content' => $content];
