@@ -44,3 +44,11 @@ function trimArray($arr) {
     }
     return $newArray;
 }
+
+
+function safeOutput($line) {
+    $line = htmlspecialchars($line, ENT_QUOTES);
+return $line;
+}
+
+
