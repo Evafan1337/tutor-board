@@ -33,3 +33,14 @@ function renderLayout($page)
 
     return $layout;
 }
+
+function trimArray($arr) {
+    $newArray = [];
+    
+    foreach ($arr as $key=>$elem) {
+        
+        $newArray[$key] = trim($elem);
+       
+    }
+    return $newArray;
+}
