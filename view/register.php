@@ -12,169 +12,152 @@ $error_city = '';
 $error_patronymic = '';
 $error_role = '';
 $error_db = '';
+$error_confirm = '';
+
 
 
 if (!empty($_POST)) {
+    $data = trimArray($_POST); //создала функцию для удаления пробелов
     if (
-        !empty($_POST['login']) &&
-        !empty($_POST['password']) &&
-        !empty($_POST['surname']) &&
-        !empty($_POST['name']) &&
-        !empty($_POST['email']) &&
-        !empty($_POST['birthday']) &&
+        !empty($data['login']) &&
+        !empty($_POST['password']) && //оставила добавление пароля и подтверждения из пост на тот случай, если пользователь захочет пароль с пробелом
+        !empty($data['surname']) &&
+        !empty($data['name']) &&
+        !empty($data['email']) &&
+        !empty($data['birthday']) &&
         !empty($_POST['confirm']) &&
-        !empty($_POST['city']) &&
-        !empty($_POST['patronymic']) &&
-        !empty($_POST['role'])
+        !empty($data['city']) &&
+        !empty($data['patronymic']) &&
+        !empty($data['role'])
     ) {
 
-        $login = trim($_POST['login']);
+        $login = $data['login'];
         $password = ($_POST['password']);
-        $email = trim($_POST['email']);
-        $city = trim($_POST['city']);
-        $birthday = trim($_POST['birthday']);
-        $name = trim($_POST['name']);
-        $surname = trim($_POST['surname']);
-        $patronymic = trim($_POST['patronymic']);
-        $role = trim($_POST['role']);
+        $email = $data['email'];
+        $city = $data['city'];
+        $birthday = $data['birthday'];
+        $name = $data['name'];
+        $surname = $data['surname'];
+        $patronymic = $data['patronymic'];
+        $role = $data['role'];
 
-        if (
-            $login !== '' &&
-            $password !== '' &&
-            $surname !== '' &&
-            $name !== '' &&
-            $email !== '' &&
-            $birthday !== '' &&
-            $_POST['confirm'] !== '' &&
-            $city !== '' &&
-            $patronymic !== '' &&
-            $role !== ''
-        ) {
+        if (in_array($role, ['Репетитор', 'Клиент'])) {
+            if (4 <= strlen($login) and strlen($login) <= 10) {
+                if (preg_match('#^[a-zA-Z0-9]+$#', $login)) {
+                    if (6 <= strlen($password) and strlen($password) <= 12) {
+                        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                            if (preg_match('#^\d{4}-\d{2}-\d{2}$#', $birthday)) {
+                                $birthday_check = explode('-', $birthday);
+                                $date_correct = checkdate(
+                                    $birthday_check[1],
+                                    $birthday_check[2],
+                                    $birthday_check[0]
+                                );
+                                if ($date_correct) {
 
+                                    if ($birthday <= date('Y-m-d')) {
 
+                                        if ($_POST['password'] == $_POST['confirm']) {
+                                            $stmt_check = mysqli_prepare($link, "SELECT * FROM users WHERE login = ?");
+                                            mysqli_stmt_bind_param($stmt_check, "s", $login);
+                                            mysqli_stmt_execute($stmt_check);
+                                            $result_check = mysqli_stmt_get_result($stmt_check);
+                                            $user = mysqli_fetch_assoc($result_check);
+                                            mysqli_stmt_close($stmt_check);
 
-            if (in_array($role, ['Репетитор', 'Клиент'])) {
-                if (4 <= strlen($login) and strlen($login) <= 10) {
-                    if (preg_match('#^[a-zA-Z0-9]+$#', $login)) {
-                        if (6 <= strlen($password) and strlen($password) <= 12) {
-                            if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                                if (preg_match('#^\d{4}-\d{2}-\d{2}$#', $birthday)) {
-                                    $birthday_check = explode('-', $birthday);
-                                    $date_correct = checkdate(
-                                        $birthday_check[1],
-                                        $birthday_check[2],
-                                        $birthday_check[0]
-                                    );
-                                    if ($date_correct) {
-
-                                        if ($birthday <= date('Y-m-d')) {
-
-                                            if ($_POST['password'] == $_POST['confirm']) {
-                                                $stmt_check = mysqli_prepare($link, "SELECT * FROM users WHERE login = ?");
-                                                mysqli_stmt_bind_param($stmt_check, "s", $login);
-                                                mysqli_stmt_execute($stmt_check);
-                                                $result_check = mysqli_stmt_get_result($stmt_check);
-                                                $user = mysqli_fetch_assoc($result_check);
-                                                mysqli_stmt_close($stmt_check);
-
-                                                $email_check = mysqli_prepare($link, "SELECT * FROM users WHERE email = ?");
-                                                mysqli_stmt_bind_param($email_check, "s", $email);
-                                                mysqli_stmt_execute($email_check);  
-                                                $check_result = mysqli_stmt_get_result($email_check);
-                                                $user_email = mysqli_fetch_assoc($check_result);
-                                                mysqli_stmt_close($email_check);
-                                                if (!empty($user)) {
-                                                    $error_login = 'Логин уже занят'; 
-                                                } elseif (!empty($user_email)) {
-                                                    $error_email = 'Электронный адрес уже занят';
-                                                
-                                                } else {
-                                                        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-                                                        $stmt_insert = mysqli_prepare($link, "INSERT INTO users SET login = ?, password = ?, email = ?, birthday = ?, name = ?, surname = ?, city = ?, patronymic = ?, role = ?");
-                                                        mysqli_stmt_bind_param($stmt_insert, "sssssssss", $login, $password, $email, $birthday, $name, $surname, $city, $patronymic, $role);
-                                                        
-                                                         $success = mysqli_stmt_execute($stmt_insert);
-                                                    if (!$success) {
-                                                        $error_db = 'Не удалось сохранить данные, попробуйте еще раз. Ошибка: ' . mysqli_stmt_error($stmt_insert);
-                                                    }
-                                                    mysqli_stmt_close($stmt_insert);
-
-                                                    if ($success) {
-                                                        $_SESSION['auth'] = true;
-                                                        $_SESSION['id'] = mysqli_insert_id($link);
-                                                        $_SESSION['login'] = $login;
-                                                        $_SESSION['role'] = $role;
-
-
-                                                        if ($role === 'Репетитор') {
-                                                            $_SESSION['flash'] = 'Регистрация прошла успешно! Заполните анкету, чтобы появиться в списке репетиторов';
-                                                            header('Location: /tutor-profile');
-                                                            die();
-                                                        } else {
-                                                            $_SESSION['flash'] = 'Регистрация прошла успешно!';
-                                                            header('Location: /');
-                                                            die();
-                                                        }
-                                                        
-                                                        }                                                
-
-                                                   
-                                                    }
-                                                
+                                            $email_check = mysqli_prepare($link, "SELECT * FROM users WHERE email = ?");
+                                            mysqli_stmt_bind_param($email_check, "s", $email);
+                                            mysqli_stmt_execute($email_check);
+                                            $check_result = mysqli_stmt_get_result($email_check);
+                                            $user_email = mysqli_fetch_assoc($check_result);
+                                            mysqli_stmt_close($email_check);
+                                            if (!empty($user)) {
+                                                $error_login = 'Логин уже занят';
+                                            } elseif (!empty($user_email)) {
+                                                $error_email = 'Электронный адрес уже занят';
                                             } else {
-                                                $error_password = 'Пароли не совпадают';
+                                                $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+                                                $stmt_insert = mysqli_prepare($link, "INSERT INTO users SET login = ?, password = ?, email = ?, birthday = ?, name = ?, surname = ?, city = ?, patronymic = ?, role = ?");
+                                                mysqli_stmt_bind_param($stmt_insert, "sssssssss", $login, $password, $email, $birthday, $name, $surname, $city, $patronymic, $role);
+
+                                                $success = mysqli_stmt_execute($stmt_insert);
+                                                if (!$success) {
+                                                    $error_db = 'Не удалось сохранить данные, попробуйте еще раз. Ошибка: ' . mysqli_stmt_error($stmt_insert);
+                                                }
+                                                mysqli_stmt_close($stmt_insert);
+
+                                                if ($success) {
+                                                    $_SESSION['auth'] = true;
+                                                    $_SESSION['id'] = mysqli_insert_id($link);
+                                                    $_SESSION['login'] = $login;
+                                                    $_SESSION['role'] = $role;
+
+
+                                                    if ($role === 'Репетитор') {
+                                                        $_SESSION['flash'] = 'Регистрация прошла успешно! Заполните анкету, чтобы появиться в списке репетиторов';
+                                                        header('Location: /tutor-profile');
+                                                        die();
+                                                    } else {
+                                                        $_SESSION['flash'] = 'Регистрация прошла успешно!';
+                                                        header('Location: /');
+                                                        die();
+                                                    }
+                                                }
                                             }
                                         } else {
-                                            $error_birthday = 'Проверьте дату рождения';
+                                            $error_password = 'Пароли не совпадают';
                                         }
                                     } else {
-                                       $error_birthday = 'Такой даты не существует';  
+                                        $error_birthday = 'Проверьте дату рождения';
                                     }
                                 } else {
-                                   $error_birthday = 'Дата введена некорректно'; 
+                                    $error_birthday = 'Такой даты не существует';
                                 }
                             } else {
-                               $error_email = 'Некорректная электронная почта'; 
+                                $error_birthday = 'Дата введена некорректно';
                             }
                         } else {
-                            $error_password  = 'Пароль должен быть от 6 до 12 символов'; 
+                            $error_email = 'Некорректная электронная почта';
                         }
                     } else {
-                        $error_login = 'Логин может содержать только латинские буквы и цифры'; 
+                        $error_password  = 'Пароль должен быть от 6 до 12 символов';
                     }
                 } else {
-                    $error_login = 'Логин должен быть от 4 до 10 символов';
+                    $error_login = 'Логин может содержать только латинские буквы и цифры';
                 }
             } else {
-               $error_role = 'Некорректная роль'; 
+                $error_login = 'Логин должен быть от 4 до 10 символов';
             }
         } else {
-          $error_db = 'Не удалось сохранить данные, попробуйте еще раз'; 
+            $error_role = 'Некорректная роль';
         }
     } else {
-        if (empty($_POST['name'])) {
+        if (empty($data['name'])) {
             $error_name = 'Вы не ввели свое имя';
         }
-        if (empty($_POST['surname'])) {
+        if (empty($data['surname'])) {
             $error_surname = 'Вы не ввели свою фамилию';
         }
-        if (empty($_POST['city'])) {
+        if (empty($data['city'])) {
             $error_city = 'Укажите город';
         }
-        if (empty($_POST['patronymic'])) {
+        if (empty($data['patronymic'])) {
             $error_patronymic = 'Вы не ввели свое отчество';
         }
-        if (empty($_POST['login'])) {
+        if (empty($data['login'])) {
             $error_login = 'Вы не ввели логин';
         }
         if (empty($_POST['password'])) {
             $error_password = 'Вы не ввели пароль';
         }
-        if (empty($_POST['email'])) {
+        if (empty($data['email'])) {
             $error_email = 'Вы не ввели электронную почту';
         }
-        if (empty($_POST['birthday'])) {
+        if (empty($data['birthday'])) {
             $error_birthday = 'Вы не указали свою дату рождения';
+        }
+        if (empty($_POST['confirm'])) {
+            $error_confirm = 'Вы не подтвердили пароль';
         }
     }
 }
@@ -194,6 +177,9 @@ if (!$success) {
         $content .= '<p>' . $error_password . '</p>';
     }
     $content .= '<input type="password" name="password" placeholder="Введтие ваш пароль">';
+    if ($error_confirm) {
+        $content .= '<p>' . $error_confirm . '</p>';
+    }
     $content .= '<input type="password" name="confirm" placeholder="Подтвердите ваш пароль">';
     if ($error_birthday) {
         $content .= '<p>' . $error_birthday . '</p>';
@@ -224,6 +210,8 @@ if (!$success) {
 if ($error_role) {
     $content .= '<p>' . $error_role . '</p>';
 }
+
+
 $content .= '<select name="role"><option>Репетитор</option><option>Клиент</option></select><br>';
 $content .= '<input type="submit"><br>';
 $content .= '</form> ';
